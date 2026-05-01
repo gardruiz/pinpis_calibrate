@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pinpis-calibrate"
+version = "0.1.0"
+description = "Variant-site-aware empirical p-values for gene-level dN/dS or piN/piS estimates using neutral simulations."
+readme = "README.md"
+requires-python = ">=3.9"
+authors = [
+    { name = "Daniel Garcia-Ruiz" }
+]
+dependencies = [
+    "pandas>=1.5"
+]
+
+[project.scripts]
+pinpis = "pinpis_calibrate.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
