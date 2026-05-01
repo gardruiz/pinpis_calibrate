@@ -1,0 +1,23 @@
+{
+  "null_model_name": "variant_site_neutral_null_prerelease_v0",
+  "created_at_utc": "2026-05-01T02:09:17.290962+00:00",
+  "scope": "pooled neutral coding-sequence simulations",
+  "matched_variable": "variant_sites",
+  "statistic": "gene-level dN/dS or piN/piS",
+  "simulation_input": "all_simulations_merged.tsv",
+  "input_dnds_column": "dN/dS",
+  "input_variant_column": "Variable_sites",
+  "binning_strategy": "1-50 exact, 51-200 bins of 10, 201-500 bins of 50, >500 uses final fallback bin",
+  "exact_max": 50,
+  "bin10_max": 200,
+  "bin50_max": 500,
+  "overflow_bin_behavior": "Observed values above bin50_max are assigned to the final fallback bin. The null model itself is built only from simulations with variant_sites <= bin50_max.",
+  "minimum_recommended_simulations_per_bin": 1000,
+  "preferred_simulations_per_bin": 2500,
+  "n_input_rows": 98164,
+  "n_valid_rows_used": 92272,
+  "n_invalid_or_noninferable_rows": 4095,
+  "n_above_calibrated_excluded": 1797,
+  "n_bins": 71,
+  "version": "prerelease_v0"
+}

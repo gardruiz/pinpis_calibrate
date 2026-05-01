@@ -24,3 +24,15 @@ excluded_rows.tsv
 .DS_Store
 *.swp
 *.swo
+
+# Keep generated external nulls out of git
+/neutral_nulls/
+
+# But allow bundled package null models
+!src/pinpis_calibrate/data/
+!src/pinpis_calibrate/data/null_models/
+!src/pinpis_calibrate/data/null_models/**
+
+# Local test/example outputs
+test_genes.tsv
+all_simulations_merged_report.tsv

@@ -17,9 +17,11 @@ from pinpis_calibrate.pvalues import (
 )
 
 
-def load_null_model(path: str | Path) -> NullModel:
+def load_null_model(path: str | Path | None = None) -> NullModel:
     """
     Load a precomputed neutral null model.
+
+    If path is None, load the bundled default null model.
     """
     return _load_null_model(path)
 
@@ -27,7 +29,7 @@ def load_null_model(path: str | Path) -> NullModel:
 def pvalue(
     dnds: float,
     variant_sites: int,
-    null_model: str | Path | NullModel,
+    null_model: str | Path | NullModel | None = None,
     *,
     include_null_info: bool = False,
     verbose: bool = False,
@@ -36,21 +38,7 @@ def pvalue(
     """
     Calculate a variant-site-aware empirical p-value for one gene.
 
-    Parameters
-    ----------
-    dnds:
-        Observed gene-level dN/dS or piN/piS estimate.
-    variant_sites:
-        Number of variant sites in the gene.
-    null_model:
-        Path to a null model directory or a loaded NullModel object.
-    include_null_info:
-        Include null bin and simulation support columns.
-    verbose:
-        Include p_low, p_high, neutral quantiles, null strategy, and warnings.
-    strict:
-        If True, invalid variant-site values raise errors.
-        If False, invalid/non-inferable values return NA-like results with warnings.
+    If null_model is None, the bundled default null model is used.
     """
 
     null = _coerce_null_model(null_model)
@@ -79,6 +67,7 @@ def pvalue(
 
     max_calibrated = null.max_calibrated_variant_sites()
     overflow_warning = ""
+
     try:
         k = int(variant_sites)
         if b.is_overflow and max_calibrated is not None and k > max_calibrated:
@@ -129,7 +118,7 @@ def add_pvalues(
     df: pd.DataFrame,
     dnds_col: str,
     variant_col: str,
-    null_model: str | Path | NullModel,
+    null_model: str | Path | NullModel | None = None,
     *,
     include_null_info: bool = False,
     verbose: bool = False,
@@ -138,15 +127,7 @@ def add_pvalues(
     """
     Add variant-site-aware empirical p-values to a DataFrame.
 
-    Default output adds:
-        p_value, percentile
-
-    With include_null_info=True, also adds:
-        null_bin, n_null_simulations
-
-    With verbose=True, also adds:
-        p_low, p_high, neutral_q2.5, neutral_q50, neutral_q97.5,
-        null_strategy, null_support, warning
+    If null_model is None, the bundled default null model is used.
     """
 
     if dnds_col not in df.columns:
@@ -179,9 +160,9 @@ def add_pvalues(
     return result
 
 
-def _coerce_null_model(null_model: str | Path | NullModel) -> NullModel:
+def _coerce_null_model(null_model: str | Path | NullModel | None) -> NullModel:
     """
-    Accept either a path or an already loaded NullModel.
+    Accept None, a path, or an already loaded NullModel.
     """
 
     if isinstance(null_model, NullModel):

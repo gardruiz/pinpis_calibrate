@@ -17,6 +17,9 @@ from pinpis_calibrate.bins import (
 )
 
 
+DEFAULT_NULL_MODEL_NAME = "variant_site_neutral_null_prerelease_v0"
+
+
 @dataclass
 class NullModel:
     """
@@ -29,7 +32,12 @@ class NullModel:
     values: pd.DataFrame
     metadata: dict
 
-    def get_bin(self, variant_sites: int, *, strict: bool = True) -> VariantSiteBin | None:
+    def get_bin(
+        self,
+        variant_sites: int,
+        *,
+        strict: bool = True,
+    ) -> VariantSiteBin | None:
         """
         Return the null bin matching a variant-site count.
         """
@@ -39,7 +47,10 @@ class NullModel:
         """
         Return neutral dN/dS values for a null bin.
         """
-        x = self.values.loc[self.values["null_bin"].astype(str) == str(null_bin), "dnds"]
+        x = self.values.loc[
+            self.values["null_bin"].astype(str) == str(null_bin),
+            "dnds",
+        ]
         return x.dropna().astype(float)
 
     def get_summary(self, null_bin: str) -> dict:
@@ -57,8 +68,7 @@ class NullModel:
         """
         Return finite calibrated maximum variant-site count.
 
-        This uses metadata when available. For your default prerelease
-        model this should be 500.
+        For the default null model this should be 500.
         """
         value = self.metadata.get("bin50_max")
         if value is None:
@@ -66,9 +76,43 @@ class NullModel:
         return int(value)
 
 
-def load_null_model(path: str | Path) -> NullModel:
+def get_default_null_model_path(
+    name: str = DEFAULT_NULL_MODEL_NAME,
+) -> Path:
+    """
+    Return the path to a bundled default null model.
+
+    Bundled null models live inside:
+
+        src/pinpis_calibrate/data/null_models/<name>/
+    """
+
+    path = Path(__file__).resolve().parent / "data" / "null_models" / name
+
+    if not path.exists():
+        raise FileNotFoundError(
+            "Default bundled null model was not found. Expected path: "
+            f"{path}"
+        )
+
+    return path
+
+
+def load_default_null_model(
+    name: str = DEFAULT_NULL_MODEL_NAME,
+) -> NullModel:
+    """
+    Load the bundled default null model.
+    """
+
+    return load_null_model(get_default_null_model_path(name))
+
+
+def load_null_model(path: str | Path | None = None) -> NullModel:
     """
     Load a precomputed null model directory.
+
+    If path is None, the bundled default null model is loaded.
 
     Required files:
         bins.tsv
@@ -76,6 +120,9 @@ def load_null_model(path: str | Path) -> NullModel:
         values.tsv
         metadata.json
     """
+
+    if path is None:
+        path = get_default_null_model_path()
 
     path = Path(path)
 

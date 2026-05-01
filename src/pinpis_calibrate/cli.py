@@ -78,8 +78,11 @@ def add_pvalue_parser(subparsers: argparse._SubParsersAction) -> None:
     )
     p.add_argument(
         "--null-model",
-        required=True,
-        help="Path to precomputed null model directory.",
+        default=None,
+        help=(
+            "Path to precomputed null model directory. "
+            "If omitted, the bundled default null model is used."
+        ),
     )
     p.add_argument(
         "--sep",
@@ -111,8 +114,11 @@ def add_info_parser(subparsers: argparse._SubParsersAction) -> None:
 
     p.add_argument(
         "--null-model",
-        required=True,
-        help="Path to precomputed null model directory.",
+        default=None,
+        help=(
+            "Path to precomputed null model directory. "
+            "If omitted, the bundled default null model is used."
+        ),
     )
 
 
@@ -159,7 +165,8 @@ def run_pvalue(args: argparse.Namespace) -> None:
     Path(args.out).parent.mkdir(parents=True, exist_ok=True)
     result.to_csv(args.out, sep=args.sep, index=False)
 
-    print(f"Using null model: {null.metadata.get('null_model_name', args.null_model)}")
+    print(f"Using null model: {null.metadata.get('null_model_name', null.path.name)}")
+    print(f"Null model path: {null.path}")
     print(f"Rows processed: {len(result)}")
 
     if "n_null_simulations" in result.columns:
@@ -182,8 +189,8 @@ def run_info(args: argparse.Namespace) -> None:
     summary = null.summary
     metadata = null.metadata
 
-    print(f"Null model: {metadata.get('null_model_name', Path(args.null_model).name)}")
-    print(f"Path: {args.null_model}")
+    print(f"Null model: {metadata.get('null_model_name', null.path.name)}")
+    print(f"Path: {null.path}")
     print(f"Type: {metadata.get('scope', 'NA')}")
     print(f"Matched variable: {metadata.get('matched_variable', 'NA')}")
     print(f"Statistic: {metadata.get('statistic', 'NA')}")
